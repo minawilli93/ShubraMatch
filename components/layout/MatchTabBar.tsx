@@ -1,0 +1,13 @@
+import { View, Text, Pressable, StyleSheet, Platform } from 'react-native';
+import { Ionicons } from '@expo/vector-icons';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
+import type { BottomTabBarProps } from '@react-navigation/bottom-tabs';
+import { useMatch } from '@/hooks/useMatch';
+import { theme as t } from '@/constants/theme';
+interface MatchTabBarProps extends BottomTabBarProps {}
+const tabInfo: Record<string, { title: string; icon: keyof typeof Ionicons.glyphMap }> = { index: { title: 'المباراة', icon: 'football-outline' }, players: { title: 'اللاعبون', icon: 'people-outline' }, admin: { title: 'الإدارة', icon: 'shield-checkmark-outline' }, settings: { title: 'حسابي', icon: 'person-outline' } };
+export function MatchTabBar({ state, navigation }: MatchTabBarProps) {
+  const insets = useSafeAreaInsets(); const { user } = useMatch();
+  return <View style={[s.bar, { height: Platform.select({ ios: insets.bottom + 60, android: insets.bottom + 60, default: 70 }), paddingBottom: Platform.select({ ios: insets.bottom + 8, android: insets.bottom + 8, default: 8 }) }]}><View style={s.inner}>{state.routes.filter(route => tabInfo[route.name] && (route.name !== 'admin' || user?.admin)).map(route => { const info = tabInfo[route.name]; const selected = state.routes[state.index].key === route.key; return <Pressable key={route.key} accessibilityRole="tab" accessibilityLabel={info.title} accessibilityState={{ selected }} onPress={() => { const event = navigation.emit({ type: 'tabPress', target: route.key, canPreventDefault: true }); if (!selected && !event.defaultPrevented) navigation.navigate(route.name); }} onLongPress={() => navigation.emit({ type: 'tabLongPress', target: route.key })} style={({ pressed }) => [s.tab, { opacity: pressed ? 0.55 : 1 }]}><View style={[s.icon, selected ? s.selected : null]}><Ionicons name={info.icon} size={23} color={selected ? t.colors.primary : t.colors.subtle} /></View><Text style={[s.label, selected ? s.activeLabel : null]}>{info.title}</Text></Pressable>; })}</View></View>;
+}
+const s = StyleSheet.create({ bar: { paddingTop: t.spacing.sm, paddingHorizontal: t.spacing.md, backgroundColor: t.colors.surface, borderTopWidth: 1, borderTopColor: t.colors.line }, inner: { flexDirection: 'row-reverse', width: '100%', maxWidth: 960, alignSelf: 'center' }, tab: { flex: 1, alignItems: 'center', justifyContent: 'center', minHeight: 48, gap: 2 }, icon: { width: 56, height: 28, borderRadius: t.radius.pill, alignItems: 'center', justifyContent: 'center' }, selected: { backgroundColor: t.colors.soft }, label: { fontSize: 11, fontWeight: '500', color: t.colors.subtle, includeFontPadding: false }, activeLabel: { color: t.colors.primary, fontWeight: '700' } });
